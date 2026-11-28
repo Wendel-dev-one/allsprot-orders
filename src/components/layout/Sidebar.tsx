@@ -23,7 +23,7 @@ function Sidebar() {
       <div className="border-b border-slate-700 px-6 py-6">
         <h1 className="text-xl font-bold tracking-wide">
           <span className="md:hidden">A</span>
-          <span className="hidden md:inline">ALLSPROT</span>
+          <span className="hidden md:inline">EXEMPLOS</span>
         </h1>
         <p className="hidden text-xs tracking-widest text-slate-400 md:block">
           ORDERS

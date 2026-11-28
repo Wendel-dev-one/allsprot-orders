@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router";
 import Dashboard from "./pages/Dashboard/Dashboard";
-import Orders from "./pages/Orders/Orders";
+import {Orders} from "./pages/Orders/Orders";
 import MainLayout from "./components/layout/MainLayout";
 import { Clients } from "./pages/Clients/Clients";
 import { Products } from "./pages/Products/Products";
