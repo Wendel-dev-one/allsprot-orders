@@ -88,11 +88,6 @@ export function NewOrder() {
       ? quantity / selectedProduct.unitsPerPackage
       : 0;
 
-  const totalUnits = items.reduce((total, item) => total + item.quantity, 0);
-  const totalPackages = orderItems.reduce(
-    (total, item) => total + item.packages,
-    0,
-  );
   const totalInCents = orderItems.reduce(
     (total, item) => total + item.totalInCents,
     0,
@@ -391,26 +386,72 @@ export function NewOrder() {
       </section>
 
       <section className="mx-auto w-full max-w-2xl rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-slate-800">
-          Resumo do pedido
-        </h2>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
+              Conferência
+            </p>
+            <h2 className="mt-1 text-xl font-semibold text-slate-800">
+              Resumo do pedido
+            </h2>
+          </div>
+          <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600">
+            {orderItems.length} {orderItems.length === 1 ? "item" : "itens"}
+          </span>
+        </div>
 
-        <dl className="mt-5 space-y-3 text-sm">
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-slate-600">Total de unidades</dt>
-            <dd className="font-semibold text-slate-800">{totalUnits}</dd>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <dt className="text-slate-600">Total de pacotes</dt>
-            <dd className="font-semibold text-slate-800">{totalPackages}</dd>
-          </div>
-          <div className="border-t border-slate-100 pt-4">
-            <dt className="font-semibold text-slate-800">Valor total</dt>
-            <dd className="mt-1 font-semibold text-slate-800">
-              {formatCurrency(totalInCents)}
-            </dd>
-          </div>
-        </dl>
+        {orderItems.length > 0 ? (
+          <ul className="mt-5 space-y-3">
+            {orderItems.map((item) => (
+              <li
+                key={item.productId}
+                className="rounded-lg border border-slate-200 bg-slate-50/60 p-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <h3 className="min-w-0 flex-1 font-semibold text-slate-800">
+                    {item.product.description}
+                  </h3>
+                  <p className="shrink-0 text-right font-bold text-slate-800">
+                    {formatCurrency(item.totalInCents)}
+                  </p>
+                </div>
+                <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3 sm:grid-cols-3">
+                  <div>
+                    <dt className="text-xs text-slate-500">Unidades</dt>
+                    <dd className="mt-0.5 text-sm font-medium text-slate-700">
+                      {item.quantity.toLocaleString("pt-BR")}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500">Pacotes</dt>
+                    <dd className="mt-0.5 text-sm font-medium text-slate-700">
+                      {item.packages.toLocaleString("pt-BR")}
+                    </dd>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1">
+                    <dt className="text-xs text-slate-500">Preço unitário</dt>
+                    <dd className="mt-0.5 text-sm font-medium text-slate-700">
+                      {formatCurrency(item.unitPriceInCents)}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-5 rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
+            Os itens adicionados ao pedido aparecerão aqui.
+          </p>
+        )}
+
+        <div className="mt-4 flex items-center justify-between gap-4 rounded-lg border-l-4 border-emerald-600 bg-emerald-50 px-4 py-4">
+          <span className="text-sm font-semibold text-emerald-800">
+            Valor total
+          </span>
+          <span className="text-xl font-bold text-emerald-800">
+            {formatCurrency(totalInCents)}
+          </span>
+        </div>
       </section>
 
       <section className="mx-auto w-full max-w-2xl rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
