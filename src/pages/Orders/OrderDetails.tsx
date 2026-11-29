@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
@@ -9,8 +10,8 @@ import {
 } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { getClients } from "../../services/clientService";
-import { getOrderById } from "../../services/orderService";
-import type { OrderStatus } from "../../types/order";
+import { getOrderById, updateOrderStatus } from "../../services/orderService";
+import type { Order, OrderStatus } from "../../types/order";
 import { formatCurrency } from "../../utils/formatCurrency";
 
 const orderStatusAppearances: Record<
@@ -37,9 +38,14 @@ const orderStatusAppearances: Record<
 
 export function OrderDetails() {
   const { id } = useParams();
-  const order = id ? getOrderById(id) : null;
+
+  const [order, setOrder] = useState<Order | null>(() =>
+    id ? getOrderById(id) : null,
+  );
+
   const client = order
-    ? (getClients().find((candidate) => candidate.id === order.clientId) ?? null)
+    ? (getClients().find((candidate) => candidate.id === order.clientId) ??
+      null)
     : null;
 
   if (!order) {
@@ -69,6 +75,18 @@ export function OrderDetails() {
     );
   }
 
+  function handleStatusChange(newStatus: OrderStatus) {
+    if (!id) {
+      return;
+    }
+
+    const updatedOrder = updateOrderStatus(id, newStatus);
+
+    if (updatedOrder) {
+      setOrder(updatedOrder);
+    }
+  }
+
   const statusAppearance = orderStatusAppearances[order.status];
 
   return (
@@ -94,9 +112,25 @@ export function OrderDetails() {
           <span
             className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${statusAppearance.className}`}
           >
-            <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+            <span
+              className="size-1.5 rounded-full bg-current"
+              aria-hidden="true"
+            />
             {statusAppearance.label}
           </span>
+          <select
+            aria-label="Alterar status do pedido"
+            value={order.status}
+            onChange={(event) =>
+              handleStatusChange(event.target.value as OrderStatus)
+            }
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+          >
+            <option value="pending">Pendente</option>
+            <option value="processing">Em andamento</option>
+            <option value="completed">Concluído</option>
+            <option value="cancelled">Cancelado</option>
+          </select>
           <span className="inline-flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-600">
             <CalendarDays
               size={17}
