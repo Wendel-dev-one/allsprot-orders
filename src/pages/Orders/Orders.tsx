@@ -61,10 +61,7 @@ export function Orders() {
 
   const ordersWithClientsAndTotals = ordersWithClients.map((order) => ({
     ...order,
-    totalUnits: order.items.reduce(
-      (total, item) => total + item.quantity,
-      0,
-    ),
+    totalUnits: order.items.reduce((total, item) => total + item.quantity, 0),
     totalPackages: order.items.reduce(
       (total, item) => total + item.quantity / item.unitsPerPackage,
       0,
@@ -143,6 +140,9 @@ export function Orders() {
                         <h2 className="mt-0.5 text-lg font-semibold text-slate-800">
                           {order.client?.name ?? "Cliente não encontrado"}
                         </h2>
+                        <p className="mt-1 text-xs font-medium text-slate-500">
+                          Pedido nº {String(order.orderNumber).padStart(4, "0")}
+                        </p>
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
@@ -161,10 +161,12 @@ export function Orders() {
                           className="text-emerald-700"
                           aria-hidden="true"
                         />
-                        <time dateTime={order.createdAt}>
-                          {new Date(order.createdAt).toLocaleDateString(
-                            "pt-BR",
-                          )}
+                        <time dateTime={order.deliveryDate}>
+                          {order.deliveryDate
+                            ? new Date(
+                                `${order.deliveryDate}T00:00:00`,
+                              ).toLocaleDateString("pt-BR")
+                            : "Não definida"}
                         </time>
                       </div>
                     </div>

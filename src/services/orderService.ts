@@ -15,6 +15,7 @@ type CreateOrderItemData = {
 type CreateOrderData = {
   clientId: string;
   status: OrderStatus;
+  deliveryDate: string;
   items: CreateOrderItemData[];
 };
 
@@ -39,9 +40,7 @@ export function createOrder(orderData: CreateOrderData): Order {
     throw new Error("O pedido deve possuir pelo menos um item.");
   }
 
-  const productIds = new Set(
-    orderData.items.map((item) => item.productId),
-  );
+  const productIds = new Set(orderData.items.map((item) => item.productId));
   if (productIds.size !== orderData.items.length) {
     throw new Error("Não é permitido repetir o mesmo produto no pedido.");
   }
@@ -103,6 +102,7 @@ export function createOrder(orderData: CreateOrderData): Order {
     return {
       id: crypto.randomUUID(),
       productId: product.id,
+      productCode: product.code,
       productDescription: product.description,
       quantity: itemData.quantity,
       unitPriceInCents: clientPrice.unitPriceInCents,
@@ -111,16 +111,24 @@ export function createOrder(orderData: CreateOrderData): Order {
     };
   });
 
+  const orders = getOrders();
+
+  const nextOrderNumber =
+    orders.length > 0
+      ? Math.max(...orders.map((order) => order.orderNumber)) + 1
+      : 1;
+
   const newOrder: Order = {
     id: crypto.randomUUID(),
+    orderNumber: nextOrderNumber,
     createdAt: new Date().toISOString(),
+    deliveryDate: orderData.deliveryDate,
     clientId: orderData.clientId,
     status: orderData.status,
     items,
     totalInCents: items.reduce((total, item) => total + item.totalInCents, 0),
   };
 
-  const orders = getOrders();
   const updatedOrders = [...orders, newOrder];
   setStorageData(ORDERS_STORAGE_KEY, updatedOrders);
 

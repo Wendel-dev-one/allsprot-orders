@@ -8,9 +8,11 @@ export type OrderStatus =
 
 export type Order = {
   id: string;
+  orderNumber: number;
   clientId: string;
   items: OrderItem[];
   status: OrderStatus;
   createdAt: string;
+  deliveryDate?: string;
   totalInCents: number;
 };

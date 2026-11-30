@@ -7,6 +7,7 @@ import {
   MapPin,
   Package,
   Phone,
+  Printer,
 } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { getClients } from "../../services/clientService";
@@ -104,8 +105,8 @@ export function OrderDetails() {
           <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">
             Detalhes do pedido
           </p>
-          <h1 className="mt-1 break-all text-2xl font-bold text-slate-800 sm:text-3xl">
-            {order.id}
+          <h1 className="mt-1 text-2xl font-bold text-slate-800 sm:text-3xl">
+            Pedido nº {String(order.orderNumber).padStart(4, "0")}
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -131,14 +132,25 @@ export function OrderDetails() {
             <option value="completed">Concluído</option>
             <option value="cancelled">Cancelado</option>
           </select>
+          <Link
+            to={`/pedidos/${id}/recibo`}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+          >
+            <Printer size={17} aria-hidden="true" />
+            Imprimir recibo
+          </Link>
           <span className="inline-flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm font-medium text-slate-600">
             <CalendarDays
               size={17}
               className="text-emerald-700"
               aria-hidden="true"
             />
-            <time dateTime={order.createdAt}>
-              {new Date(order.createdAt).toLocaleDateString("pt-BR")}
+            <time dateTime={order.deliveryDate}>
+              {order.deliveryDate
+                ? new Date(`${order.deliveryDate}T00:00:00`).toLocaleDateString(
+                    "pt-BR",
+                  )
+                : "Não definida"}
             </time>
           </span>
         </div>
@@ -191,7 +203,7 @@ export function OrderDetails() {
           <h2 className="text-lg font-semibold text-slate-800">Produtos</h2>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-160 text-left text-sm">
             <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th scope="col" className="px-5 py-3 sm:px-6">

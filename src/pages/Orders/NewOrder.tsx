@@ -10,6 +10,17 @@ import { createOrder } from "../../services/orderService";
 import { useNavigate } from "react-router";
 import { AlertTriangleIcon } from "lucide-react";
 
+function getTomorrowDate() {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const year = tomorrow.getFullYear();
+  const month = String(tomorrow.getMonth() + 1).padStart(2, "0");
+  const day = String(tomorrow.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 export function NewOrder() {
   const navigate = useNavigate();
 
@@ -25,6 +36,7 @@ export function NewOrder() {
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string>("");
   const [isSaving, setIsSaving] = useState(false);
+  const [deliveryDate, setDeliveryDate] = useState<string>(getTomorrowDate());
 
   useEffect(() => {
     setClients(getClients());
@@ -160,6 +172,11 @@ export function NewOrder() {
       return;
     }
 
+    if (!deliveryDate) {
+      setSaveError("Informe a data de entrega.");
+      return;
+    }
+
     if (items.length === 0) {
       setSaveError("Adicione pelo menos um item ao pedido.");
       return;
@@ -168,6 +185,7 @@ export function NewOrder() {
     const orderData = {
       clientId: selectedClientId,
       status: "pending" as const,
+      deliveryDate,
       items: items.map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
@@ -233,6 +251,22 @@ export function NewOrder() {
               </option>
             ))}
           </select>
+        </div>
+        <div className="space-y-2 mt-2.5">
+          <label
+            htmlFor="deliveryDate"
+            className="text-sm font-medium text-slate-700"
+          >
+            Data de entrega
+          </label>
+
+          <input
+            id="deliveryDate"
+            type="date"
+            value={deliveryDate}
+            onChange={(event) => setDeliveryDate(event.target.value)}
+            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500"
+          />
         </div>
       </section>
 

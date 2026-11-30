@@ -19,3 +19,89 @@ textarea,
 select {
   font: inherit;
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  .receipt-page {
+    min-height: 0;
+    padding: 0;
+    background: white;
+  }
+
+  .receipt-sheet {
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .receipt-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 8mm;
+    overflow: visible;
+  }
+
+  .receipt-sheet {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .receipt-sheet table {
+    width: 100%;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* Compactação das vias na impressão */
+  .receipt-copy>p:first-child {
+    margin-bottom: 1mm;
+    font-size: 8px;
+  }
+
+  .receipt-copy header {
+    padding-bottom: 2mm;
+  }
+
+  .receipt-copy header img {
+    height: 20mm;
+    width: 30mm;
+    object-fit: contain;
+  }
+
+  .receipt-copy>section.py-4 {
+    padding-top: 2mm;
+    padding-bottom: 2mm;
+  }
+
+  .receipt-copy>section.mt-2 {
+    margin-top: 1mm;
+  }
+
+  .receipt-copy table th,
+  .receipt-copy table td {
+    padding: 1.5mm 2mm;
+    font-size: 10px;
+  }
+
+  .receipt-copy>section.mt-4 {
+    margin-top: 2mm;
+  }
+
+  .receipt-copy footer {
+    margin-top: 2mm;
+    padding-top: 2mm;
+  }
+
+  .receipt-copy footer .mt-10 {
+    margin-top: 1mm;
+  }
+
+  .receipt-copy footer .w-64 {
+    padding-top: 1mm;
+  }
+}
